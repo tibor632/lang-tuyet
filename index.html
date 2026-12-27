@@ -989,7 +989,7 @@ function talkTo(npc){
       4:[{name:npc.name, text:'Ho ho hô! Đêm nay ta phải phát quà cho các bạn nhỏ!'},
          {name:npc.name, text:'Xe trượt sẽ bay ngang mái nhà. Chạm đúng lúc để quà rơi trúng ống khói nhé! 6 lần là đủ!'}],
       5:[{name:npc.name, text:'Khụ khụ... Cụ đánh rơi 7 món đồ quanh làng lúc đi hái cây thông!'},
-         {name:npc.name, text:'Cháu tìm giúp cụ nhé — chúng lấp lánh quanh làng ấy. Lại gần rồi nhấn A để nhặt!'},
+         {name:npc.name, text:'Cháu tìm giúp cụ nhé — chúng lấp lánh quanh làng ấy. Chỉ cần đi lại gần là nhặt được!'},
          {name:npc.name, text:'Tìm đủ 7 món cụ sẽ kể cho cháu một chuyện về anh QUÁCH HUY...'}],
       6:[{name:npc.name, text:'Hồ băng đông cứng rồi, đẹp long lanh luôn! Nhưng trượt hơi trơn đó nha!'},
          {name:npc.name, text:'Trượt né đá trong 35 giây không ngã là thắng! Bị đụng 3 lần là té nhé. Dám thử không?'}],
@@ -1009,7 +1009,7 @@ function talkTo(npc){
 
 function startQuest(n){
   sfx('blip');
-  if (n===5){ makeQuest5(); return; } /* chơi ngay trong làng */
+  if (n===5){ currentQuest = null; state = 'overworld'; makeQuest5(); return; } /* chơi ngay trong làng */
   state = 'quest';
   if (n===1) currentQuest = makeQuest1();
   if (n===2) currentQuest = makeQuest2();
@@ -1367,6 +1367,10 @@ function makeQuest3(){
   return {
     step(){
       if (!st.done){ st.t++; st.spawnT--; if (st.spawnT<=0) spawn(); }
+      /* D-pad / phím mũi tên di chuyển giỏ */
+      if (keys['left']) st.bx -= 3.4;
+      if (keys['right']) st.bx += 3.4;
+      st.bx = clamp(st.bx, st.bw/2, W-st.bw/2);
       for (const p of st.presents){
         p.y += p.vy;
         p.sway += 0.03;
@@ -1480,7 +1484,7 @@ function makeQuest3(){
       }
       ctx.fillStyle = '#0007'; ctx.fillRect(0,H-22,W,22);
       ctx.fillStyle = '#ffe68c'; ctx.font='12px VT323'; ctx.textAlign='center';
-      ctx.fillText('Kéo giỏ hứng quà — né quà xám hỏng!', W/2, H-7);
+      ctx.fillText('◀ ▶ hoặc kéo để hứng quà — né quà xám!', W/2, H-7);
       ctx.textAlign='left';
     },
     debug(){
@@ -1942,12 +1946,13 @@ function q5start(){
   for (const s of q5.spots) s.found = false;
 }
 function q5found(){ return q5.spots.filter(s=>s.found).length; }
-function q5tryCollect(){
+function q5tryCollect(auto){
   if (!q5.active) return false;
+  const R = auto ? 23 : 40; /* auto: đi sát là nhặt; nhấn A: rộng rãi hơn */
   const px = player.px+8, py = player.py+8;
   for (const s of q5.spots){
     if (s.found) continue;
-    if (Math.abs(px-s.x)<26 && Math.abs(py-s.y)<26){
+    if (Math.abs(px-s.x)<R && Math.abs(py-s.y)<R){
       s.found = true;
       sfx('catch');
       const n = q5found();
@@ -2186,6 +2191,7 @@ function loop(ts){
     /* update */
     if (state==='overworld' || state==='finale'){
       if (!dialogOpen()){ stepPlayer(); stepNPCs(); }
+      if (state==='overworld' && q5.active && !dialogOpen()) q5tryCollect(true);
       stepSnow(); stepSmoke();
       if (state==='finale') stepFinale();
     }
