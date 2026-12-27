@@ -992,7 +992,7 @@ function talkTo(npc){
          {name:npc.name, text:'Cháu tìm giúp cụ nhé — chúng lấp lánh quanh làng ấy. Lại gần rồi nhấn A để nhặt!'},
          {name:npc.name, text:'Tìm đủ 7 món cụ sẽ kể cho cháu một chuyện về anh QUÁCH HUY...'}],
       6:[{name:npc.name, text:'Hồ băng đông cứng rồi, đẹp long lanh luôn! Nhưng trượt hơi trơn đó nha!'},
-         {name:npc.name, text:'Trượt né đá trong 40 giây không ngã là thắng! Bị đụng 3 lần là té nhé. Dám thử không?'}],
+         {name:npc.name, text:'Trượt né đá trong 35 giây không ngã là thắng! Bị đụng 3 lần là té nhé. Dám thử không?'}],
     };
     playDialog(intro[q], ()=>startQuest(q));
     return;
@@ -1728,7 +1728,7 @@ function makeQuest4(){
    NV6 — TRƯỢT BĂNG: né đá trên hồ băng trong 30 giây, 3 tim
    ================================================================ */
 function makeQuest6(){
-  const DUR = 40*60;
+  const DUR = 35*60;
   const LANES = [72, 120, 168];
   const st = {
     t:0, px:W/2, hearts:3, invuln:0, speed:2.0, obs:[], spawnT:40,
@@ -1743,14 +1743,14 @@ function makeQuest6(){
       x: LANES[lane] + rnd(-14,14), y:-16, vy:st.speed*rnd(0.9,1.15),
       type, rot:rnd(0,6.28), lane
     });
-    const base = Math.max(19, 44 - st.t/120);
+    const base = Math.max(21, 46 - st.t/125);
     st.spawnT = rnd(base*0.75, base*1.25);
   }
   return {
     step(){
       if (!st.done){
         st.t++;
-        st.speed = 2.2 + st.t/1100; /* tăng tốc dần */
+        st.speed = 2.1 + st.t/1300; /* tăng tốc dần */
         st.spawnT--;
         if (st.spawnT<=0) spawn();
         /* phím trái/phải */
@@ -1917,7 +1917,7 @@ function makeQuest6(){
       for (const o of st.obs){
         if (o.y < H-52 && (!nearest || o.y > nearest.y)) nearest = {x:o.x, y:o.y};
       }
-      return {t:st.t, done:st.done, hearts:st.hearts, px:st.px, nearest, dur:40*60};
+      return {t:st.t, done:st.done, hearts:st.hearts, px:st.px, nearest, dur:35*60, obs:st.obs.map(o=>({x:o.x,y:o.y,type:o.type}))};
     }
   };
 }
